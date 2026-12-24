@@ -14,6 +14,6 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/opt/harbor/feed /opt/harbor/links.txt
+ReadWritePaths=/opt/harbor/feed /opt/harbor/links.txt /opt/harbor/maintain-state.json
 MemoryMax=256M
 TimeoutStartSec=1800

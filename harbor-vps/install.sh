@@ -218,6 +218,7 @@ done
 python3 "$SRC/scripts/gen_config.py" --domain "$DOMAIN" --uuid "$UUID" \
   --token "$TOKEN" --countries "$COUNTRIES" --out-dir "$PREFIX" --prefix "$PREFIX"
 cp "$SRC/scripts/gen_config.py" "$SRC/scripts/maintain.py" "$PREFIX/scripts/"
+[ -f "$PREFIX/maintain-state.json" ] || printf '{}\n' > "$PREFIX/maintain-state.json"
 cp "$SRC/scripts/prepare.sh" "$PREFIX/bin/prepare.sh"
 
 id harbor >/dev/null 2>&1 || useradd --system --home "$PREFIX" --shell /usr/sbin/nologin harbor 2>/dev/null \
@@ -225,7 +226,8 @@ id harbor >/dev/null 2>&1 || useradd --system --home "$PREFIX" --shell /usr/sbin
 chown -R harbor:harbor "$PREFIX"
 chmod 750 "$PREFIX"
 chmod 600 "$PREFIX/core.yaml" "$PREFIX/front.json" "$PREFIX/edge.conf" \
-          "$PREFIX/harbor.env" "$PREFIX/feed/list.txt" "$PREFIX/links.txt"
+          "$PREFIX/harbor.env" "$PREFIX/feed/list.txt" "$PREFIX/links.txt" \
+          "$PREFIX/maintain-state.json"
 chmod 755 "$PREFIX/bin/core" "$PREFIX/bin/front" "$PREFIX/bin/edge" \
           "$PREFIX/bin/refresh" "$PREFIX/bin/xray" "$PREFIX/bin/prepare.sh"
 
@@ -261,4 +263,4 @@ fi
 
 echo "完成。订阅链接：https://$DOMAIN/feed-$TOKEN"
 echo "明文节点清单：$PREFIX/links.txt"
-echo "维护定时器每天 09:30/14:00/21:00 逐国验真，只保留通过国家；首次可手动跑：systemctl start harbor-maintain.service"
+echo "维护定时器每天 09:30/14:00/21:00 逐国验真，超时连续 3 次、非住宅/国家不一致连续 2 次才移除，恢复立即加回；首次可手动跑：systemctl start harbor-maintain.service"

@@ -25,9 +25,11 @@
   代价是每次新连接多约 0.3–0.6 秒。
 - 保活：同国 fallback 每 30 秒测活切备；refresh 每 45 分钟拉新出口热重载，
   上游失败不清空现有列表。
-- 验真：维护定时器每天三次逐国端到端验真，只保留
-  「204 通过 + 出口国家一致 + 住宅出口」三条全满足的国家；
-  无可用网关的国家如实剔除，不用别国顶替；全部不通过时保留上一份订阅。
+- 验真：维护定时器每天三次逐国端到端验真，通过标准为
+  「204 通过 + 出口国家一致 + 住宅出口」三条全满足。节点本身会波动，
+  移除带滞回：超时/无网关连续 3 次检查不通才移除，出口非住宅或
+  国家不一致连续 2 次才移除，恢复一次通过立即加回；未达阈值保留
+  在订阅里。无可用网关的国家不用别国顶替；全部不通过时保留上一份订阅。
 
 ## 前提
 
@@ -73,7 +75,8 @@ sudo ./harbor-vps/install.sh --domain sub.example.com
 
 - 订阅链接：脚本最后打印，形如 `https://sub.example.com/feed-<token>`，
   导入客户端即可；明文节点清单在 `/opt/harbor/links.txt`。
-- 首次订阅含全部配置国家；维护定时器首次运行后只保留验真通过的国家。
+- 首次订阅含全部配置国家；维护定时器运行后按滞回规则增删（见日常维护），
+  未验真通过的国家连续失败达阈值后移除。
   想立刻验真：`systemctl start harbor-maintain.service`，
   看结果：`journalctl -u harbor-maintain -n 50`。
 - 服务状态：`systemctl status harbor-core harbor-front harbor-edge harbor-refresh`。
@@ -83,10 +86,16 @@ sudo ./harbor-vps/install.sh --domain sub.example.com
 
 - refresh 每 45 分钟自动拉新出口，不用管。
 - 维护定时器 `harbor-maintain.timer` 每天 09:30 / 14:00 / 21:00
-  （服务器本地时区）逐国验真并重生成订阅，只留通过国家。
+  （服务器本地时区）逐国验真并重生成订阅。移除带防波动滞回：
+  超时/无网关连续 3 次检查不通才移除，出口非住宅或国家不一致
+  连续 2 次才移除；恢复一次通过立即加回并清零计数，未达阈值
+  保留在订阅里、不通知。连续失败计数存
+  `/opt/harbor/maintain-state.json`，阈值可用环境变量
+  `HARBOR_FAIL_THRESHOLD`（默认 3）与 `HARBOR_QUALITY_THRESHOLD`
+  （默认 2）在 `/opt/harbor/maintain.env` 里覆盖。
 - 通知（可选）：在 `/opt/harbor/maintain.env` 写一行
   `HARBOR_NOTIFY_WEBHOOK=https://example.com/hook`，
-  有国家增删或全部不通过时会 POST JSON `{"text": "..."}`（含订阅链接）；
+  有国家实际增删时会 POST JSON `{"text": "..."}`（含订阅链接）；
   不配则静默，只记日志。
 - 若由外部系统统一管理维护（例如自己的监控/通知系统），
   可禁用内置定时器避免重复：`systemctl disable --now harbor-maintain.timer`。
@@ -107,8 +116,8 @@ sudo ./harbor-vps/install.sh --domain sub.example.com
 - 封面页打不开：先查域名 A 记录是否指向本机、80/443 是否放行，
   再看 `journalctl -u harbor-edge` 的证书签发日志（首次签发需几分钟）。
 - 某个国家不通：志愿者出口本身会波动，看维护日志
-  `journalctl -u harbor-maintain` 的逐国结果；无可用网关的国家会被剔除，
-  refresh 拉到新出口、验真通过后自动加回。
+  `journalctl -u harbor-maintain` 的逐国结果与连续失败计数；一次不通
+  不会删，连续失败达阈值才移除，refresh 拉到新出口、验真通过后自动加回。
 - 全部不通：先确认四服务 active，再查本机出站是否被云厂商限制；
   维护脚本在全部不通过时保留旧订阅，不会把订阅清空。
 - 内存紧张：确认 swap 已启用（`swapon --show`），
