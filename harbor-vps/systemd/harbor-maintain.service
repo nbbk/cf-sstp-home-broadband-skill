@@ -1,0 +1,19 @@
+[Unit]
+Description=Harbor country verification and feed maintenance
+After=network-online.target harbor.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=harbor
+Group=harbor
+EnvironmentFile=-/opt/harbor/maintain.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 /opt/harbor/scripts/maintain.py
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/harbor/feed /opt/harbor/links.txt
+MemoryMax=256M
+TimeoutStartSec=1800

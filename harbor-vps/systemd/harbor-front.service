@@ -1,0 +1,21 @@
+[Unit]
+Description=Harbor front
+After=network-online.target harbor-core.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=harbor
+Group=harbor
+Environment=GOMEMLIMIT=90MiB
+ExecStart=/opt/harbor/bin/front run -c /opt/harbor/front.json
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+MemoryMax=128M
+
+[Install]
+WantedBy=multi-user.target

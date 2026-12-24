@@ -1,0 +1,28 @@
+[Unit]
+Description=Harbor refresh
+After=network-online.target harbor-core.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=harbor
+Group=harbor
+Environment=GOMEMLIMIT=48MiB
+Environment=LIST_DIR=/opt/harbor/lists
+Environment=SEED_DIR=/opt/harbor/seeds
+Environment=CORE_API=http://127.0.0.1:19090
+Environment=REFRESH_SECONDS=2700
+Environment=MAX_PER_COUNTRY=3
+Environment=FIRST_REFRESH_DELAY=300
+ExecStart=/opt/harbor/bin/refresh
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/harbor/lists
+MemoryMax=96M
+
+[Install]
+WantedBy=multi-user.target

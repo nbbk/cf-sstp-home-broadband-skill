@@ -1,0 +1,23 @@
+[Unit]
+Description=Harbor core
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=harbor
+Group=harbor
+Environment=GOMEMLIMIT=280MiB
+ExecStartPre=/opt/harbor/bin/prepare.sh
+ExecStart=/opt/harbor/bin/core -d /opt/harbor -f /opt/harbor/core.yaml
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/harbor/lists /opt/harbor/feed
+MemoryMax=384M
+
+[Install]
+WantedBy=multi-user.target

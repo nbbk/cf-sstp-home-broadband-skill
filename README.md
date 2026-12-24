@@ -13,6 +13,13 @@
 | 国家 | 实测 13 国，一条合并订阅按路径选国家 | KV 池按国家选路 |
 | 保活 | 同国 `fallback` 测活切备 + 定时拉新热重载 | KV 热备池 + 同国别 BACKUPS |
 
+## 自有 VPS 版（harbor-vps 分支）
+
+有自己的 VPS 时可用 [`harbor-vps/`](harbor-vps/) 一键部署常驻版：
+Mihomo 核心 + sing-box 前置（DNS 按国家出口）+ Caddy 入口 + 定时拉新，
+systemd 四服务、每日三次逐国验真维护订阅，1 核 / 1G 低配可跑。
+部署命令与参数见 [`harbor-vps/README.md`](harbor-vps/README.md)。
+
 ## 为什么推荐常驻版
 
 **无状态 CF Workers 免费版在中国大陆的真实瓶颈**：单个网页在浏览器里会同时打开大约 30~50 条并发连接，而 Worker 是无状态的，每条连接都要重新做一遍完整的 SSTP 握手；再加上 Workers 免费版单次请求 10ms 的 CPU 上限，结果就是单条测速能通，真正打开网页时却容易卡住。

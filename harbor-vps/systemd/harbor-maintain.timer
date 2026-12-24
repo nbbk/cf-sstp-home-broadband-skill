@@ -1,0 +1,12 @@
+[Unit]
+Description=Harbor maintenance three times a day
+
+[Timer]
+OnCalendar=*-*-* 09:30:00
+OnCalendar=*-*-* 14:00:00
+OnCalendar=*-*-* 21:00:00
+Persistent=true
+Unit=harbor-maintain.service
+
+[Install]
+WantedBy=timers.target

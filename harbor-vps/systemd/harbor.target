@@ -1,0 +1,7 @@
+[Unit]
+Description=Harbor
+Wants=harbor-core.service harbor-front.service harbor-edge.service harbor-refresh.service
+After=network-online.target
+
+[Install]
+WantedBy=multi-user.target
