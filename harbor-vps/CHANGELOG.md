@@ -1,5 +1,11 @@
 # Changelog
 
+## harbor-vps 1.0.1
+
+- 前置 sing-box 改用自家 fork 构建（随节点后端 Release v0.1.22 分发，
+  amd64/arm64 裸二进制），安装脚本固定版本下载并 SHA256 校验，
+  不再使用上游原版资产。
+
 ## harbor-vps 1.0.0
 
 - 新增自有 VPS systemd 部署：Mihomo 核心、sing-box 前置、Caddy 入口、

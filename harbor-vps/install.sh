@@ -141,15 +141,17 @@ fetch() { # url sha256 outfile
   [ "$got" = "$2" ] || { echo "SHA256 校验失败：$3（期望 $2，实际 $got），已中止" >&2; exit 1; }
 }
 
-# Pinned versions + SHA256 (official release assets).
+# Pinned versions + SHA256. The front sing-box is our own fork build,
+# distributed as a bare binary in the node-backend release (v0.1.22);
+# the other components are official upstream release assets.
 case "$GOARCH" in
   amd64)
     MIHOMO_URL=https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-amd64-compatible-v1.19.35.gz
     MIHOMO_SHA=798912cbd19709af3851cfa774870c60750f6475d78dbf3379b56c68cd81ed6f
     CADDY_URL=https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_linux_amd64.tar.gz
     CADDY_SHA=5b8cb7faf8726a2028ad96a66e54e6e81e8f361bc6175e5d22bbd997cc5177fb
-    SINGBOX_URL=https://github.com/SagerNet/sing-box/releases/download/v1.14.4/sing-box-1.14.4-linux-amd64.tar.gz
-    SINGBOX_SHA=699a1b510aa4396b2176d32d1181920399ebf1e267835da6f3b598d0f7c24968
+    SINGBOX_URL=https://github.com/nbbk/zhexuexi-node-backend/releases/download/v0.1.22/sing-box-1.14.4-with-v2ray-api-amd64
+    SINGBOX_SHA=9a58203fa8bb873ac5e33c391834fd899a76adbd82c4c706572dec037b2e34a0
     XRAY_URL=https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-64.zip
     XRAY_SHA=b651f7e1d9966ee2c1b1ee1bf8b52c72771824d3065dce96bbc8bcc19ed95f82
     GO_SHA=5901c52b7a78002aeff14a21f93e0f064f74ce1360fce51c6ee68cd471216a17
@@ -159,8 +161,8 @@ case "$GOARCH" in
     MIHOMO_SHA=c905e5b269be631c0b0335ea23e26693d168f01ffc6bedcd818f6e7fa86fcf94
     CADDY_URL=https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_linux_arm64.tar.gz
     CADDY_SHA=5e377cff994fc9362a6fcf695c53f226cfca3a3ef85bd3a3687cf252d6310165
-    SINGBOX_URL=https://github.com/SagerNet/sing-box/releases/download/v1.14.4/sing-box-1.14.4-linux-arm64.tar.gz
-    SINGBOX_SHA=436441f76ee2f7fe21b5b2d426d3cb261a480455a704865789ad533e4273ec26
+    SINGBOX_URL=https://github.com/nbbk/zhexuexi-node-backend/releases/download/v0.1.22/sing-box-1.14.4-with-v2ray-api-arm64
+    SINGBOX_SHA=da490bfd8bd4613489c00436b5d3b6c5dae65af4ba063be3b2f661376cce6838
     XRAY_URL=https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-arm64-v8a.zip
     XRAY_SHA=64ed6858982a7f5eb85d88b811089063bd4f17561f4c8f44e0f1dc8e6f6430be
     GO_SHA=36e720b2d564980c162a48c7e97da2e407dfcc4239e1e58d98082dfa2486a0c1
@@ -177,9 +179,8 @@ gzip -dc "$TMP/mihomo.gz" > "$PREFIX/bin/core"
 fetch "$CADDY_URL" "$CADDY_SHA" "$TMP/caddy.tar.gz"
 tar -xzf "$TMP/caddy.tar.gz" -C "$TMP" caddy
 cp "$TMP/caddy" "$PREFIX/bin/edge"
-fetch "$SINGBOX_URL" "$SINGBOX_SHA" "$TMP/sing-box.tar.gz"
-tar -xzf "$TMP/sing-box.tar.gz" -C "$TMP"
-cp "$TMP"/sing-box-*/sing-box "$PREFIX/bin/front"
+fetch "$SINGBOX_URL" "$SINGBOX_SHA" "$TMP/front"
+cp "$TMP/front" "$PREFIX/bin/front"
 fetch "$XRAY_URL" "$XRAY_SHA" "$TMP/xray.zip"
 unzip -o -q "$TMP/xray.zip" xray -d "$TMP"
 cp "$TMP/xray" "$PREFIX/bin/xray"

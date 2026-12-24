@@ -60,7 +60,8 @@ sudo ./harbor-vps/install.sh --domain sub.example.com
 - `--prefix`：可选，安装目录，默认 `/opt/harbor`。
 
 脚本会：检查 root/systemd/架构/端口 → 下载固定版本二进制并逐个 SHA256 校验
-（Mihomo、Caddy、sing-box、Xray；refresh 从本仓库源码构建，
+（Mihomo、Caddy、Xray 为上游官方资产；前置 sing-box 为自家 fork 构建，
+随节点后端 Release 分发；refresh 从本仓库源码构建，
 本机没 Go 时自动下固定版本 Go 工具链构建）→ 随机生成 UUID 与订阅 token →
 构建 13 国种子 → 生成全部配置 → 装四个服务与维护定时器 → 加 swap →
 启动并自检。最后打印订阅链接与明文清单路径。
